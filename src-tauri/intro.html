@@ -9,11 +9,13 @@
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%;overflow:hidden}
   body{
+    
     background-color:#111923;
     font-family:'Press Start 2P',ui-monospace,'Courier New',monospace;
     color:white;
     display:flex;align-items:center;justify-content:center;
   }
+  
   body.play{animation:bg 6s linear forwards}
   @keyframes bg{
     0%,66.66%{background:#000}
@@ -24,6 +26,7 @@
     display:flex;flex-direction:column;align-items:center;gap:clamp(16px,3vh,32px);
     opacity:0;
   }
+  
   body.play .intro{animation:text 6s ease-in-out forwards}
   @keyframes text{
     0%{opacity:0}

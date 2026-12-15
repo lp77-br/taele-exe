@@ -15,21 +15,44 @@ const CONNECT_TIMEOUT: Duration = Duration::from_secs(4);
 const INTRO_DURATION: Duration = Duration::from_secs(6);
 
 const ANTI_FULLSCREEN_JS: &str = r#"
-if (typeof window.autoFull === 'function') { window.autoFull = () => {}; }
-Document.prototype.requestFullscreen = () => Promise.resolve();
-Element.prototype.requestFullscreen = () => Promise.resolve();
-if (screen.orientation && screen.orientation.lock) {
-    screen.orientation.lock = () => Promise.resolve();
-    screen.orientation.unlock = () => {};
-}
-['pointerup', 'keydown', 'click'].forEach(evt => {
-    document.removeEventListener(evt, window.autoFull, true);
-    document.removeEventListener(evt, window.goFull, true);
-});
-const fsObserver = new MutationObserver(() => {
-    if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); }
-});
-try { fsObserver.observe(document.documentElement, { attributes: true }); } catch (e) {}
+(function () {
+  var noop = function () {};
+  function killAuto() {
+    try { if (typeof window.autoFull === 'function' && window.autoFull !== noop) window.autoFull = noop; } catch (e) {}
+    try { if (typeof window.goFull === 'function' && window.goFull !== noop) window.goFull = noop; } catch (e) {}
+  }
+  killAuto();
+  setInterval(killAuto, 200);
+  if (screen.orientation && screen.orientation.lock) {
+    screen.orientation.lock = function () { return Promise.resolve(); };
+    screen.orientation.unlock = function () {};
+  }
+  var realRequestFullscreen = Element.prototype.requestFullscreen;
+  function guardedRequestFullscreen() {
+    var stack = '';
+    try { stack = (new Error()).stack || ''; } catch (e) {}
+    if (stack.indexOf('autoFull') !== -1 || stack.indexOf('goFull') !== -1) {
+      return Promise.reject(new Error('fullscreen automatico bloqueado'));
+    }
+    return realRequestFullscreen.apply(this, arguments);
+  }
+  if (realRequestFullscreen) {
+    Element.prototype.requestFullscreen = guardedRequestFullscreen;
+    Document.prototype.requestFullscreen = guardedRequestFullscreen;
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'F11') {
+      e.preventDefault();
+      if (document.fullscreenElement) {
+        var out = document.exitFullscreen();
+        if (out && out.catch) out.catch(function () {});
+      } else {
+        var p = document.documentElement.requestFullscreen();
+        if (p && p.catch) p.catch(function () {});
+      }
+    }
+  }, true);
+})();
 "#;
 
 const EXTERNAL_LINKS_JS: &str = r#"
@@ -87,30 +110,41 @@ fn open_in_default_browser(url: &tauri::Url) {
 
 const WATERMARK_JS: &str = r#"
 (function () {
-  if (document.getElementById('lp77-watermark')) return;
+  if (document.getElementById('lp77-watermark-r')) return;
 
-  var el = document.createElement('div');
-  el.id = 'lp77-watermark';
-  el.textContent = '@LP77.BR';
-  el.style.cssText = 'position: fixed; bottom: 8px; right: 8px; font-size: 10px; color: rgba(255,255,255,0.3); cursor: pointer; z-index: 999999; transition: opacity 1s ease;';
-  el.addEventListener('click', function (event) {
-    event.preventDefault();
-    event.stopPropagation();
-    try {
-      var p = window.__TAURI__ && window.__TAURI__.opener && window.__TAURI__.opener.openUrl('https://www.tiktok.com/@lp77.br');
-      if (p && p.catch) p.catch(function () {});
-    } catch (e) {}
-  });
+  function make(id, side) {
+    var el = document.createElement('div');
+    el.id = id;
+    el.textContent = '@LP77.BR';
+    el.style.cssText = 'position: fixed; bottom: 8px; ' + side + ': 8px; font-size: 10px; color: rgba(255,255,255,0.3); cursor: pointer; z-index: 999999; transition: opacity 1s ease;';
+    el.addEventListener('click', function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      try {
+        var p = window.__TAURI__ && window.__TAURI__.opener && window.__TAURI__.opener.openUrl('https://www.tiktok.com/@lp77.br');
+        if (p && p.catch) p.catch(function () {});
+      } catch (e) {}
+    });
+    return el;
+  }
+
+  var right = make('lp77-watermark-r', 'right');
+  var left = make('lp77-watermark-l', 'left');
 
   function inject() {
-    if (document.getElementById('lp77-watermark')) return;
+    if (document.getElementById('lp77-watermark-r')) return;
     var host = document.body || document.documentElement;
     if (!host) return;
-    host.appendChild(el);
+    host.appendChild(left);
+    host.appendChild(right);
     setTimeout(function () {
-      el.style.opacity = '0';
-      setTimeout(function () { el.remove(); }, 1100);
+      right.style.opacity = '0';
+      setTimeout(function () { right.remove(); }, 1100);
     }, 3000);
+    setTimeout(function () {
+      left.style.opacity = '0';
+      setTimeout(function () { left.remove(); }, 1100);
+    }, 5000);
   }
 
   if (document.body) inject();
@@ -310,10 +344,21 @@ pub fn run() {
             let data_dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&data_dir)?;
             let flag_path = data_dir.join(".initialized");
-            let first_run = !flag_path.exists();
-            if first_run {
+            let count_path = data_dir.join("launch-count");
+            let mut launch_count: u64 = std::fs::read_to_string(&count_path)
+                .ok()
+                .and_then(|s| s.trim().parse().ok())
+                .unwrap_or(0);
+            if launch_count == 0 && flag_path.exists() {
+                launch_count = 1;
+            }
+            launch_count += 1;
+            let _ = std::fs::write(&count_path, launch_count.to_string());
+            if !flag_path.exists() {
                 let _ = std::fs::write(&flag_path, b"");
             }
+            let show_intro = launch_count == 1 || launch_count % 10 == 0;
+            let first_run = launch_count == 1;
 
             let mut window_config = app
                 .config()
@@ -339,7 +384,7 @@ pub fn run() {
                 }
             }
 
-            if first_run {
+            if show_intro {
                 if let Some(url) = custom_url(INTRO_URL) {
                     window_config.url = url;
                 }
@@ -381,7 +426,7 @@ pub fn run() {
                 })
                 .initialization_script(ANTI_FULLSCREEN_JS)
                 .initialization_script(EXTERNAL_LINKS_JS);
-            if !first_run {
+            if !show_intro {
                 builder = builder.initialization_script(WATERMARK_JS);
             }
             let window = builder.build()?;
@@ -400,7 +445,7 @@ pub fn run() {
                 });
             }
 
-            if first_run {
+            if show_intro {
                 tauri::async_runtime::spawn(async move {
                     tokio::time::sleep(INTRO_DURATION).await;
                     let target = if server_reachable() {

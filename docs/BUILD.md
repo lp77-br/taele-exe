@@ -37,7 +37,7 @@ Saídas:
 
 ```text
 src-tauri\target\release\taele-online.exe                          # PORTÁTIL
-src-tauri\target\release\bundle\nsis\Taele Online_1.0.0_x64-setup.exe   # INSTALADOR
+src-tauri\target\release\bundle\nsis\Taele Online_1.1.0_x64-setup.exe   # INSTALADOR
 ```
 
 O primeiro build demora alguns minutos (compila ~450 crates) e baixa NSIS automaticamente. Builds seguintes são bem mais rápidos.
@@ -94,10 +94,10 @@ O WebView2Loader é **estático** (feature padrão do Tauri v2): o `.exe` é aut
 - **Janela**: criada a partir de `tauri.conf.json` (`"create": false`), com clamp à área útil do monitor (`preventOverflow` + `work_area()`).
 - **Navegação externa**: `on_navigation` e `on_new_window` abrem `http(s)` fora de `taele.online` no navegador padrão via `tauri-plugin-opener` e **negam** a navegação/janela interna.
 - **Links `_blank`**: shim document-start converte cliques em `window.open`, capturado pelo handler nativo.
-- **Primeira execução**: cria `%APPDATA%\com.taeleonline.app\.initialized` e mostra `intro://localhost/` por 6 s; depois navega para o jogo ou para `offline://localhost/`.
+- **Intro (1ª vez e a cada 10)**: contador persistente `%APPDATA%\com.taeleonline.app\launch-count`; a intro de 6 s (`intro://localhost/`) aparece na execução 1 e em toda execução múltipla de 10, depois navega para o jogo ou para `offline://localhost/`. Instalações antigas sem contador (só com `.initialized`) são tratadas como execução 1.
 - **Offline**: pre-check DNS + TCP 443 (`taele.online:443`, timeout 4 s) antes de navegar.
-- **Anti-fullscreen**: script de inicialização neutraliza `requestFullscreen`, `screen.orientation.lock` e `autoFull`.
-- **Marca d'água**: `@LP77.BR`, apenas em execuções seguintes, some após 3 s; clique abre o TikTok via opener.
+- **Anti-fullscreen automático**: script de inicialização substitui periodicamente `autoFull`/`goFull` por noop e nega `requestFullscreen` apenas quando a chamada vem dessas funções (pilha com `autoFull`/`goFull`); `screen.orientation.lock` continua neutralizado. O fullscreen **manual** (botão do jogo, **F11** ou outros atalhos) funciona normalmente — o handler de F11 alterna a tela cheia da página.
+- **Marca d'água dupla**: `@LP77.BR` à direita (some após 3 s) e à esquerda (some após 5 s), apenas nas execuções sem intro; clique abre o TikTok via opener.
 - **Atalhos**: primeira execução cria `Taele Online.lnk` no Menu Iniciar e no Desktop via WScript.Shell.
 - **CSP**: restrita a `taele.online`/subdomínios + subrecursos mínimos do Stripe (pagamentos do site).
 
@@ -117,7 +117,7 @@ O código contém dois hooks usados durante o desenvolvimento. Sem essas variáv
 1. **Compare o SHA-256** com o publicado na release:
 
    ```powershell
-   Get-FileHash .\Taele-Online-Setup-1.0.0.exe -Algorithm SHA256
+   Get-FileHash .\Taele-Online-Setup-1.1.0.exe -Algorithm SHA256
    ```
 
 2. **Compile você mesmo** com os comandos acima e compare o comportamento com o binário baixado.

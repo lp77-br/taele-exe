@@ -1,6 +1,6 @@
 {
   "name": "taele-online",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "TaeleOnline — wrapper Tauri v2 para https://taele.online/ (cliente Windows leve, sempre atualizado online, instalador NSIS/MSI com WebView2 automatico para Tiny11).",
   "scripts": {

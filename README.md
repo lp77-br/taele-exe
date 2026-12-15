@@ -21,8 +21,8 @@ Baixe **um** dos dois arquivos em [Releases](https://github.com/lp77-br/taele-ex
 
 | Arquivo | Tipo | Ideal para |
 |---|---|---|
-| `Taele-Online-Setup-1.0.0.exe` | **Instalador** (recomendado) | Instala no seu usuário, cria atalho no Menu Iniciar e no Desktop, mostra o EULA e permite desinstalar pelo Windows. |
-| `Taele-Online-Portable-1.0.0.exe` | **Portátil** | Um único `.exe`, sem instalação. Rode de qualquer pasta ou pendrive. |
+| `Taele-Online-Setup-1.1.0.exe` | **Instalador** (recomendado) | Instala no seu usuário, cria atalho no Menu Iniciar e no Desktop, mostra o EULA e permite desinstalar pelo Windows. |
+| `Taele-Online-Portable-1.1.0.exe` | **Portátil** | Um único `.exe`, sem instalação. Rode de qualquer pasta ou pendrive. |
 
 > Os dois são o **mesmo aplicativo**. O instalador é mais prático para o dia a dia; o portátil serve para testar ou levar em outro PC.
 
@@ -47,9 +47,9 @@ Baixe **um** dos dois arquivos em [Releases](https://github.com/lp77-br/taele-ex
 - **Sessão persistente:** cookies e `localStorage` ficam salvos no WebView2 e sobrevivem a fechar/abrir o app.
 - **Tela offline:** sem conexão, aparece *"Sem conexão com os servidores de Taele"* com botão **Tentar Novamente** e reconexão automática.
 - **Links externos no navegador padrão:** pagamentos (Stripe), links de `_blank`, Ctrl/Shift/clique do meio etc. abrem no seu navegador (Chrome, Edge, Brave, Firefox…), nunca dentro do app. A janela principal continua no jogo.
-- **Sem tela cheia forçada:** o app bloqueia o fullscreen automático do jogo.
-- **Intro de créditos:** na primeira execução, uma tela de créditos de 6 segundos aparece antes do jogo.
-- **Marca d'água discreta:** `@LP77.BR` no canto inferior direito nas execuções seguintes; some sozinha após 3 segundos e, ao clicar, abre o TikTok do desenvolvedor.
+- **Tela cheia só manual:** o fullscreen automático do jogo é bloqueado, mas você pode entrar em tela cheia quando quiser — pelo botão do jogo, pela tecla **F11** ou outros atalhos manuais.
+- **Intro de créditos:** uma tela de créditos de 6 segundos aparece na primeira execução e **a cada 10 aberturas** do app.
+- **Marca d'água discreta:** `@LP77.BR` nos dois cantos inferiores (direita some após 3 s; esquerda, após 5 s) nas execuções sem intro; ao clicar, abre o TikTok do desenvolvedor.
 - **Interface em português:** instalador em pt-BR com o EULA completo e ícone em pixel art.
 
 <p align="center">
@@ -62,14 +62,14 @@ Baixe **um** dos dois arquivos em [Releases](https://github.com/lp77-br/taele-ex
 
 ### Instalador
 
-1. Baixe `Taele-Online-Setup-1.0.0.exe`.
+1. Baixe `Taele-Online-Setup-1.1.0.exe`.
 2. Execute e aceite o EULA.
 3. Ao final, abra pelo atalho **Taele Online** no Menu Iniciar ou no Desktop.
 4. Para remover: **Configurações → Aplicativos → Taele Online → Desinstalar**.
 
 ### Portátil
 
-1. Baixe `Taele-Online-Portable-1.0.0.exe`.
+1. Baixe `Taele-Online-Portable-1.1.0.exe`.
 2. Coloque em qualquer pasta (não precisa instalar).
 3. Execute. Os dados de sessão ficam em `%LOCALAPPDATA%\com.taeleonline.app\`.
 
@@ -87,14 +87,14 @@ Baixe **um** dos dois arquivos em [Releases](https://github.com/lp77-br/taele-ex
 - A navegação do app é restrita ao domínio do jogo; qualquer destino externo é aberto no seu navegador padrão.
 - O instalador e o portátil são **não assinados** (sem certificado comercial). Confira os hashes abaixo e baixe apenas deste repositório.
 
-### Hashes SHA-256 (versão 1.0.0)
+### Hashes SHA-256 (versão 1.1.0)
 
 ```text
-Taele-Online-Setup-1.0.0.exe      40896243939780F4766E1064CF976BB0C20C92B2FFEBDA4C6B05D877D164BF44
-Taele-Online-Portable-1.0.0.exe   CE7F1E39F8A2F7CC3397F4C81CCD2DB068FB9749AB179188C740E1C116C435EC
+Taele-Online-Setup-1.1.0.exe      DCD6202B97160A5174DD1545381D3340E8FF899A16B99657D657CDA3C82D6758
+Taele-Online-Portable-1.1.0.exe   779B3CFFF64B08BAA2777C86D74812C1A9001FB11677FB74366906D3FDC8F306
 ```
 
-No PowerShell: `Get-FileHash .\Taele-Online-Setup-1.0.0.exe -Algorithm SHA256`
+No PowerShell: `Get-FileHash .\Taele-Online-Setup-1.1.0.exe -Algorithm SHA256`
 
 ---
 

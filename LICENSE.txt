@@ -1,0 +1,30 @@
+ACORDO DE LICENÇA DE USUÁRIO FINAL (EULA) - TAELE ONLINE LAUNCHER
+
+1. IDENTIFICAÇÃO DO SOFTWARE
+Este software ("Launcher") é um cliente desktop não oficial desenvolvido pela comunidade (@LP77.BR) para facilitar o acesso ao jogo online "Taele Online", desenvolvido e propriedade exclusiva de Donofres Studio.
+
+2. PROPRIEDADE INTELECTUAL
+- O código fonte deste Launcher é de propriedade de @LP77.BR.
+- Todos os assets, gráficos, lógica de jogo, marcas registradas e conteúdo relacionado ao "Taele Online" são de propriedade exclusiva de Donofres Studio.
+- Este Launcher não possui afiliação, endosso ou parceria oficial com Donofres Studio.
+
+3. USO PERMITIDO
+Você pode usar este Launcher gratuitamente para acessar o Taele Online. É estritamente proibido:
+- Usar este Launcher para fins comerciais (venda, aluguel ou cobrança de acesso).
+- Modificar, engenharia reversa ou descompilar o binário sem autorização prévia.
+- Utilizar o Launcher para burlar sistemas de segurança, realizar cheats ou prejudicar a experiência de outros jogadores.
+
+4. ISENÇÃO DE RESPONSABILIDADE
+ESTE SOFTWARE É FORNECIDO "COMO ESTÁ", SEM GARANTIAS DE QUALQUER TIPO. O DEVELOPER (@LP77.BR) NÃO SE RESPONSABILIZA POR:
+- Perda de dados, banimentos de conta ou danos indiretos.
+- Funcionamento incorreto devido a atualizações do jogo original.
+- Problemas de conexão ou falhas nos servidores do Taele Online.
+
+5. ATUALIZAÇÕES E SUPORTE
+Este é um projeto provisório da comunidade. O suporte é limitado e o desenvolvimento pode ser interrompido a qualquer momento, especialmente após o lançamento oficial do jogo em plataformas como a Steam.
+
+6. ACEITE
+Ao instalar e utilizar este Launcher, você concorda com estes termos. Caso não concorde, desinstale o software imediatamente.
+
+Contato do Desenvolvedor do Launcher: TikTok @lp77.br
+Site Oficial do Jogo: https://taele.online/

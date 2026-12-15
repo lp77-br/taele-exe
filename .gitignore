@@ -1,0 +1,10 @@
+# Arquivos locais / temporários
+*.tmp
+*.log
+Thumbs.db
+desktop.ini
+
+# Binários de build (as releases são publicadas em Releases, não no git)
+dist/
+target/
+*.pdb

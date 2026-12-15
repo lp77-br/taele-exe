@@ -1,10 +1,14 @@
+# Dependências e artefatos de build
+node_modules/
+src-tauri/target/
+src-tauri/gen/
+dist/
+target/
+*.pdb
+
 # Arquivos locais / temporários
 *.tmp
 *.log
 Thumbs.db
 desktop.ini
-
-# Binários de build (as releases são publicadas em Releases, não no git)
-dist/
-target/
-*.pdb
+.DS_Store

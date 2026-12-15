@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Taele Online — Sem conexão</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        display: grid;
+        place-items: center;
+        background-color: #111923;
+        color: white;
+        font-family: "Segoe UI", system-ui, sans-serif;
+        text-align: center;
+      }
+      main { max-width: 420px; padding: 24px; }
+      img.logo {
+        width: 72px; height: 72px; margin: 0 auto 20px;
+        display: block; image-rendering: pixelated;
+      }
+      h1 { font-size: 22px; margin: 0 0 10px; }
+      p { color: #9db0c0; margin: 0 0 24px; line-height: 1.5; }
+      button {
+        padding: 12px 26px; font-size: 16px;
+        border: 0; border-radius: 10px;
+        background: #2f6fed; color: #fff; cursor: pointer;
+      }
+      button:hover { background: #2a64d6; }
+      button:active { transform: translateY(1px); }
+      .help { margin-top: 28px; margin-bottom: 0; }
+      .help a { color: #fff; font-weight: 600; text-decoration: underline; }
+      .help a:hover { color: #7aa5ff; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img class="logo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJAAAACQCAYAAADnRuK4AAAEhElEQVR4nO3dP0hVYRzG8WOIQwqKg2FB//+QljakkJtjEC5BOVmEm+HQEASNQbs0SpSTOQeBQ46BLZJKZFAUiNQgStpgQeF67+/Ae3zeP/ee+/2Mh3N8b7eHl+c95733NvVPDP3LUMje7p55vKW1Jdn41tiu5ynjHHL+a4CBAEFCgCBp1i5vTLG6Tp4Qfcd1nErMQJAQIEgIECQECJLSl+j2Yx1Jx99e3yp1sWcGgoQAQUKAICFAaMwSnboc+36d25HKtm/MQJAQIEgIECQECBIChPKswkKsrNo6W7OUdjZ3vf/bY63Y2BON4AgQJAQIEgKE+izRamFOXY59v84dx7Kd996FKNZsqkdwBAgSAgQJAUKaEt3d22Ue31j96bUwhyrL7x+/czpv4Mm1KOPkufigL6ulYl2JGQgSAgQJAYKEAEHSXPnI3rr7aBVmqyznnft7y/5KuBiFOa/ELlw943T9sHG9WqxnZmerjo2Njjq/J0XuWofGDAQJAYKEAEFCgCBpdnlkn1eYLbVWmKemn5vnLjv+zSnj2OT4PfPcAbFcu3It1urdafZEIzgCBAkBgoQAQUKA4Hc/UIhvPA+hyIrLt7xxJnNWZ/WKTfUIjgBBQoAgIUDwW6JdC3ORjfLKY4u8/TyxCnMRU8ZrilWslccbygZ8ZiBICBAkBAgSAoTyfEeiarh5Ken4C3+vZI2GGQgSAgQJAYKEAEFCgNCYqzBrxXXp/suqYyvP7ngf2xpn38qzrOEwA0FCgCAhQJAQIDRmibaEKMwpx6kHzECQECBICBAkBAiSpv6JoX8HuTDWpvoim+1fP7pedezEhXPex/726bN5/MbTN1XHbg12SmN9Hblw4GuLfBknm+qRBAGChABBQoBQ7jvReZ9M7Rmbrjr2cN040Toms3+CqWfsZtWxuZlxp2I9t7hp/s2BkaymMQNBQoAgIUCQECBICBDSrMIOd7Q4/9SBdUvderxhrbiWX0ya49x+6/Y6f3z5YB4/crrvwNe7XhuT62ML3z/EywwECQGChABBQoCQpkTn/YZYkX1CMaiFV71+2VgEXL47ley3xnxjBoKEAEFCgCAhQEizqb4I12Ltenfax2b1WOaMfT5qYU5119nCDAQJAYKEAEFCgBD+TnSs31Et8knKpd2zWX1YjPaepPh/YwaChABBQoAgIUCQECD4XYWFaO7WLfXU+4bWVt1WR+d7B7MYdoTVVt57HGKlXIkZCBICBAkBgoQAwW+JjlG8fBTrk38+SuOvJRxnJ0BhdmUtkpT/d2YgSAgQJAQIEgKE8nzJplUOj94+bp47/+q7NFbrYJvTefOLv6KMsx1hA/w+9gOhphAgSAgQJAQItf/J1Fi2v9rf9p5S+6n6+ATtQTEDQUKAICFAkBAglOdOdIjCGrNYtwuFubu3q9B3Ucbgsj+eGQgSAgQJAYKEAEFCgCAp1SqsXh4ldBsrrrzVVpFzU+wdYgaChABBQoAgIUCQlL5E16KNAiWYRxkoNQIECQGChACh3CXa99eRwB13ohEcAYKEACFT/Aey/Sez4AzbdwAAAABJRU5ErkJggg==" alt="Taele" />
+      <h1>Sem conexão com os servidores de Taele</h1>
+      <p>
+        Verifique sua internet e tente novamente.
+        Seu progresso salvo no servidor não será afetado.
+      </p>
+      <button id="retry" type="button">Tentar Novamente</button>
+      <p class="help">
+        Caso precise de ajuda, fale comigo:<br />
+        <a id="lp77-help" href="https://www.tiktok.com/@lp77.br">@LP77.BR</a>
+      </p>
+    </main>
+    <script>
+      function voltarAoJogo() {
+        window.location.href = 'https://taele.online/';
+      }
+      document.getElementById('retry').addEventListener('click', voltarAoJogo);
+      window.addEventListener('online', voltarAoJogo);
+
+      document.getElementById('lp77-help').addEventListener('click', function (e) {
+        e.preventDefault();
+        var p = window.__TAURI__ && window.__TAURI__.opener &&
+          window.__TAURI__.opener.openUrl('https://www.tiktok.com/@lp77.br');
+        if (p && p.catch) p.catch(function () {});
+      });
+    </script>
+  </body>
+</html>

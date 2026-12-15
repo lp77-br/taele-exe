@@ -1,0 +1,13 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "remote-watermark-opener",
+  "description": "Origem remota (jogo): somente open_url escopado a URL exata do TikTok do @LP77.BR (clique da marca d'agua). Sem conjunto padrao amplo de URLs, sem core, sem open_path/reveal: o site nao abre URLs arbitrarias.",
+  "windows": ["main"],
+  "remote": { "urls": ["https://taele.online/*"] },
+  "permissions": [
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [{ "url": "https://www.tiktok.com/@lp77.br" }]
+    }
+  ]
+}

@@ -26,6 +26,8 @@ Baixe **um** dos dois arquivos em [Releases](https://github.com/lp77-br/taele-ex
 
 > Os dois são o **mesmo aplicativo**. O instalador é mais prático para o dia a dia; o portátil serve para testar ou levar em outro PC.
 
+> 🔍 **Prefere não confiar em binários?** O código-fonte completo está neste repositório e pode ser compilado por qualquer pessoa — veja [docs/BUILD.md](docs/BUILD.md).
+
 ### Requisitos
 
 - Windows 10 ou 11 (64 bits)
@@ -93,6 +95,24 @@ Taele-Online-Portable-1.0.0.exe   CE7F1E39F8A2F7CC3397F4C81CCD2DB068FB9749AB1791
 ```
 
 No PowerShell: `Get-FileHash .\Taele-Online-Setup-1.0.0.exe -Algorithm SHA256`
+
+---
+
+## 🔍 Código-fonte e verificação
+
+Este repositório inclui o **código-fonte completo** do launcher (`src-tauri/`), sem ofuscação, telemetria ou bibliotecas fechadas. Qualquer pessoa pode ler, compilar e comparar o comportamento com os binários publicados.
+
+```powershell
+npm install
+npm run build:nsis
+```
+
+- Instruções detalhadas, estrutura do projeto e pré-requisitos: **[docs/BUILD.md](docs/BUILD.md)**
+- O app é um wrapper remoto: não empacota o jogo, apenas abre `https://taele.online/` no WebView2.
+- Build oficial: Tauri v2 + Rust (MSVC) + WebView2, com `WebView2Loader` estático (sem DLL solta).
+- Para auditar o que roda na prática, compare o código com o comportamento do `.exe` e monitore as conexões de rede.
+
+> O código é publicado para **transparência e auditoria**. O [EULA](LICENSE.txt) continua valendo: proibido uso comercial, modificação/redistribuição sem autorização, cheats ou burla de segurança.
 
 ---
 

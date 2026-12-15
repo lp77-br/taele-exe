@@ -1,0 +1,13 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Capability local (paginas intro/offline via custom protocol). Opener escopado apenas a URL exata do TikTok do @LP77.BR (link de ajuda da tela offline).",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [{ "url": "https://www.tiktok.com/@lp77.br" }]
+    }
+  ]
+}

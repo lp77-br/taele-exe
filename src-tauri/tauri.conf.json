@@ -1,0 +1,75 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Taele Online",
+  "version": "1.0.0",
+  "identifier": "com.taeleonline.app",
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "create": false,
+        "url": "https://taele.online/",
+        "title": "Taele Online",
+        "width": 1024,
+        "height": 768,
+        "minWidth": 800,
+        "minHeight": 600,
+        "resizable": true,
+        "fullscreen": false,
+        "center": true,
+        "decorations": true,
+        "transparent": false,
+        "backgroundColor": "#111923",
+        "preventOverflow": { "width": 8, "height": 8 },
+        "focus": true,
+        "devtools": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self' https://taele.online https://*.taele.online; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://taele.online https://*.taele.online https://js.stripe.com; style-src 'self' 'unsafe-inline' https://taele.online https://*.taele.online; img-src 'self' data: blob: https://taele.online https://*.taele.online https://*.stripe.com https://m.stripe.network; media-src 'self' blob: https://taele.online https://*.taele.online; font-src 'self' data: https://taele.online https://*.taele.online; connect-src 'self' https://taele.online https://*.taele.online wss://taele.online wss://*.taele.online https://api.stripe.com https://m.stripe.network https://js.stripe.com; frame-src 'self' https://taele.online https://*.taele.online https://js.stripe.com https://checkout.stripe.com https://m.stripe.network; worker-src 'self' blob:; manifest-src 'self' https://taele.online https://*.taele.online; object-src 'none'; base-uri 'self'; form-action 'self' https://taele.online https://*.taele.online"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "msi"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico",
+      "icons/icon.png"
+    ],
+    "category": "Game",
+    "shortDescription": "Taele Online — cliente Windows leve para https://taele.online",
+    "longDescription": "Aplicativo Tauri v2 em modo wrapper: carrega https://taele.online/ no WebView2, sempre atualizado online, com tela de fallback offline. O instalador instala o WebView2 Runtime automaticamente quando ausente (ex.: Tiny11).",
+    "publisher": "Taele Online",
+    "copyright": "Copyright (c) Taele Online. Todos os direitos reservados.",
+    "licenseFile": "../LICENSE.txt",
+    "resources": [],
+    "createUpdaterArtifacts": false,
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper",
+        "silent": false
+      },
+      "certificateThumbprint": null,
+      "digestAlgorithm": "sha256",
+      "timestampUrl": "http://timestamp.digicert.com",
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": ["PortugueseBR", "English"],
+        "displayLanguageSelector": false,
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "headerImage": "icons/installer-header.bmp",
+        "sidebarImage": "icons/installer-sidebar.bmp"
+      },
+      "wix": {
+        "language": ["pt-BR", "en-US"],
+        "upgradeCode": "58DE9751-19B6-4AF4-8D89-453618B0EC8F"
+      }
+    }
+  },
+  "plugins": {}
+}

@@ -36,7 +36,7 @@ Baixe **um** dos dois arquivos em [Releases](https://github.com/lp77-br/taele-ex
 
 ### Aviso do Windows (SmartScreen)
 
-O app não possui assinatura digital paga, então o Windows pode exibir *"O Windows protegeu seu PC"* na primeira execução. Clique em **Mais informações → Executar assim mesmo**. Baixe apenas deste repositório oficial.
+> O app não possui assinatura digital paga, então o Windows pode exibir *"O Windows protegeu seu PC"* na primeira execução. Clique em **Mais informações → Executar assim mesmo**. Baixe apenas deste repositório oficial.
 
 ---
 

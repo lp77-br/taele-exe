@@ -1,7 +1,8 @@
 use std::net::{TcpStream, ToSocketAddrs};
-use std::time::Duration;
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
-use tauri::webview::NewWindowResponse;
+use tauri::webview::{NewWindowResponse, PageLoadEvent};
 use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
 
 const INTRO_HTML: &str = include_str!("../intro.html");
@@ -11,8 +12,40 @@ const GAME_HOST_PORT: &str = "taele.online:443";
 const GAME_URL: &str = "https://taele.online/";
 const INTRO_URL: &str = "intro://localhost/";
 const OFFLINE_URL: &str = "offline://localhost/";
-const CONNECT_TIMEOUT: Duration = Duration::from_secs(4);
+const CONNECT_TIMEOUT: Duration = Duration::from_secs(2);
 const INTRO_DURATION: Duration = Duration::from_secs(6);
+const GAME_LOAD_TIMEOUT: Duration = Duration::from_secs(25);
+const OFFLINE_RETRY_DELAY: Duration = Duration::from_secs(3);
+
+#[derive(Clone, Copy, PartialEq)]
+enum LoadPhase {
+    Intro,
+    AwaitingGame,
+    Playing,
+    Offline,
+}
+
+struct LoadState {
+    phase: LoadPhase,
+    since: Instant,
+    attempt: u64,
+}
+
+fn hidden_command(program: impl AsRef<std::ffi::OsStr>) -> std::process::Command {
+    let mut cmd = std::process::Command::new(program);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x0800_0000);
+    }
+    cmd
+}
+
+fn navigate(window: &tauri::WebviewWindow, url: &str) {
+    if let Ok(parsed) = url.parse() {
+        let _ = window.navigate(parsed);
+    }
+}
 
 const ANTI_FULLSCREEN_JS: &str = r#"
 (function () {
@@ -110,40 +143,29 @@ fn open_in_default_browser(url: &tauri::Url) {
 
 const WATERMARK_JS: &str = r#"
 (function () {
-  if (document.getElementById('lp77-watermark-r')) return;
+  if (document.getElementById('lp77-watermark-l')) return;
 
-  function make(id, side) {
-    var el = document.createElement('div');
-    el.id = id;
-    el.textContent = '@LP77.BR';
-    el.style.cssText = 'position: fixed; bottom: 8px; ' + side + ': 8px; font-size: 10px; color: rgba(255,255,255,0.3); cursor: pointer; z-index: 999999; transition: opacity 1s ease;';
-    el.addEventListener('click', function (event) {
-      event.preventDefault();
-      event.stopPropagation();
-      try {
-        var p = window.__TAURI__ && window.__TAURI__.opener && window.__TAURI__.opener.openUrl('https://www.tiktok.com/@lp77.br');
-        if (p && p.catch) p.catch(function () {});
-      } catch (e) {}
-    });
-    return el;
-  }
-
-  var right = make('lp77-watermark-r', 'right');
-  var left = make('lp77-watermark-l', 'left');
+  var el = document.createElement('div');
+  el.id = 'lp77-watermark-l';
+  el.textContent = '@LP77.BR';
+  el.style.cssText = 'position: fixed; bottom: 8px; left: 8px; font-size: 10px; color: rgba(255,255,255,0.3); cursor: pointer; z-index: 999999; transition: opacity 1s ease;';
+  el.addEventListener('click', function (event) {
+    event.preventDefault();
+    event.stopPropagation();
+    try {
+      var p = window.__TAURI__ && window.__TAURI__.opener && window.__TAURI__.opener.openUrl('https://www.tiktok.com/@lp77.br');
+      if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
+  });
 
   function inject() {
-    if (document.getElementById('lp77-watermark-r')) return;
+    if (document.getElementById('lp77-watermark-l')) return;
     var host = document.body || document.documentElement;
     if (!host) return;
-    host.appendChild(left);
-    host.appendChild(right);
+    host.appendChild(el);
     setTimeout(function () {
-      right.style.opacity = '0';
-      setTimeout(function () { right.remove(); }, 1100);
-    }, 3000);
-    setTimeout(function () {
-      left.style.opacity = '0';
-      setTimeout(function () { left.remove(); }, 1100);
+      el.style.opacity = '0';
+      setTimeout(function () { el.remove(); }, 1100);
     }, 5000);
   }
 
@@ -153,13 +175,15 @@ const WATERMARK_JS: &str = r#"
 "#;
 
 fn server_reachable() -> bool {
-    let Ok(mut addrs) = GAME_HOST_PORT.to_socket_addrs() else {
+    let Ok(addrs) = GAME_HOST_PORT.to_socket_addrs() else {
         return false;
     };
-    let Some(addr) = addrs.next() else {
-        return false;
-    };
-    TcpStream::connect_timeout(&addr, CONNECT_TIMEOUT).is_ok()
+    for addr in addrs.take(4) {
+        if TcpStream::connect_timeout(&addr, CONNECT_TIMEOUT).is_ok() {
+            return true;
+        }
+    }
+    false
 }
 
 fn html_response(body: &'static str) -> http::Response<Vec<u8>> {
@@ -184,7 +208,7 @@ fn webview2_runtime_version() -> Option<String> {
         format!(r"HKCU\SOFTWARE\Microsoft\EdgeUpdate\Clients\{WEBVIEW2_CLIENT_GUID}"),
     ];
     for key in &keys {
-        let Ok(out) = std::process::Command::new("reg")
+        let Ok(out) = hidden_command("reg")
             .args(["query", key, "/v", "pv"])
             .output()
         else {
@@ -233,7 +257,7 @@ fn message_box(title: &str, text: &str, flags: u32) -> i32 {
 
 fn download_file(url: &str, dest: &std::path::Path) -> bool {
     let dest_s = dest.to_string_lossy().into_owned();
-    let via_curl = std::process::Command::new("curl")
+    let via_curl = hidden_command("curl")
         .args(["-L", "--fail", "--silent", "--show-error", "-o", &dest_s, url])
         .status()
         .map(|s| s.success())
@@ -241,9 +265,11 @@ fn download_file(url: &str, dest: &std::path::Path) -> bool {
     if via_curl && dest.exists() {
         return true;
     }
-    std::process::Command::new("powershell")
+    hidden_command("powershell")
         .args([
             "-NoProfile",
+            "-WindowStyle",
+            "Hidden",
             "-Command",
             &format!("Invoke-WebRequest -Uri '{url}' -OutFile '{dest_s}' -UseBasicParsing"),
         ])
@@ -275,7 +301,7 @@ fn ensure_webview2_runtime() -> bool {
 
     let dest = std::env::temp_dir().join("MicrosoftEdgeWebview2Setup.exe");
     if download_file(WEBVIEW2_BOOTSTRAPPER_URL, &dest) {
-        let _ = std::process::Command::new(&dest)
+        let _ = hidden_command(&dest)
             .args(["/silent", "/install"])
             .status();
     }
@@ -315,7 +341,7 @@ foreach ($folder in @("$env:APPDATA\Microsoft\Windows\Start Menu\Programs", [Env
   $s.Save()
 }
 "#;
-    let _ = std::process::Command::new("powershell")
+    let _ = hidden_command("powershell")
         .args(["-NoProfile", "-WindowStyle", "Hidden", "-Command", script])
         .env("TAELE_EXE", &exe)
         .env("TAELE_EXE_DIR", dir)
@@ -384,15 +410,30 @@ pub fn run() {
                 }
             }
 
-            if show_intro {
+            let initial_phase = if show_intro {
+                LoadPhase::Intro
+            } else if server_reachable() {
+                LoadPhase::AwaitingGame
+            } else {
+                LoadPhase::Offline
+            };
+
+            if initial_phase == LoadPhase::Intro {
                 if let Some(url) = custom_url(INTRO_URL) {
                     window_config.url = url;
                 }
-            } else if !server_reachable() {
+            } else if initial_phase == LoadPhase::Offline {
                 if let Some(url) = custom_url(OFFLINE_URL) {
                     window_config.url = url;
                 }
             }
+
+            let load_state = Arc::new(Mutex::new(LoadState {
+                phase: initial_phase,
+                since: Instant::now(),
+                attempt: 1,
+            }));
+            let page_load_state = load_state.clone();
 
             let handle = app.handle().clone();
             let nav_handle = handle.clone();
@@ -424,6 +465,88 @@ pub fn run() {
                     }
                     NewWindowResponse::Deny
                 })
+                .on_page_load(move |window, payload| {
+                    let url = payload.url();
+                    let mut probe_attempt: Option<u64> = None;
+                    {
+                        let mut state = page_load_state.lock().unwrap_or_else(|e| e.into_inner());
+                        match payload.event() {
+                            PageLoadEvent::Started => {
+                                if is_game_url(url) && state.phase != LoadPhase::AwaitingGame {
+                                    state.phase = LoadPhase::AwaitingGame;
+                                    state.since = Instant::now();
+                                    state.attempt += 1;
+                                }
+                            }
+                            PageLoadEvent::Finished => {
+                                if is_game_url(url) {
+                                    if state.phase == LoadPhase::AwaitingGame {
+                                        probe_attempt = Some(state.attempt);
+                                    }
+                                } else if (url.scheme() == "offline"
+                                    || url.host_str() == Some("offline.localhost"))
+                                    && state.phase == LoadPhase::AwaitingGame
+                                {
+                                    state.phase = LoadPhase::Offline;
+                                    state.since = Instant::now();
+                                }
+                            }
+                        }
+                    }
+                    if let Some(attempt) = probe_attempt {
+                        let probe_state = page_load_state.clone();
+                        let probe_window = window.clone();
+                        let verify_state = page_load_state.clone();
+                        let verify_window = window.clone();
+                        std::thread::spawn(move || {
+                            std::thread::sleep(Duration::from_secs(4));
+                            let go_offline = {
+                                let mut state = verify_state.lock().unwrap_or_else(|e| e.into_inner());
+                                if state.phase == LoadPhase::AwaitingGame
+                                    && state.attempt == attempt
+                                {
+                                    state.phase = LoadPhase::Offline;
+                                    state.since = Instant::now();
+                                    true
+                                } else {
+                                    false
+                                }
+                            };
+                            if go_offline {
+                                navigate(&verify_window, OFFLINE_URL);
+                            }
+                        });
+                        let _ = window.eval_with_callback(
+                            "(function(){try{return 'OK42:' + document.title + ':' + (document.body ? document.body.innerText.slice(0,300) : '');}catch(e){return 'ERR42:' + e;}})()",
+                            move |result: String| {
+                                let go_offline = {
+                                    let mut state = probe_state.lock().unwrap_or_else(|e| e.into_inner());
+                                    if state.phase != LoadPhase::AwaitingGame
+                                        || state.attempt != attempt
+                                    {
+                                        return;
+                                    }
+                                    let ok = result.contains("OK42:")
+                                        && !result.contains("ERR_")
+                                        && !result.contains("consigo chegar")
+                                        && !result.contains("reach this page");
+                                    if ok {
+                                        state.phase = LoadPhase::Playing;
+                                        state.since = Instant::now();
+                                        false
+                                    } else {
+                                        state.phase = LoadPhase::Offline;
+                                        state.since = Instant::now();
+                                        true
+                                    }
+                                };
+                                if go_offline {
+                                    navigate(&probe_window, OFFLINE_URL);
+                                }
+                            },
+                        );
+                    }
+                })
                 .initialization_script(ANTI_FULLSCREEN_JS)
                 .initialization_script(EXTERNAL_LINKS_JS);
             if !show_intro {
@@ -434,6 +557,46 @@ pub fn run() {
             if first_run {
                 create_shortcuts();
             }
+
+            let monitor_state = load_state.clone();
+            let monitor_window = window.clone();
+            std::thread::spawn(move || loop {
+                std::thread::sleep(Duration::from_secs(1));
+                let (phase, elapsed) = {
+                    let state = monitor_state.lock().unwrap_or_else(|e| e.into_inner());
+                    (state.phase, state.since.elapsed())
+                };
+                match phase {
+                    LoadPhase::AwaitingGame if elapsed >= GAME_LOAD_TIMEOUT => {
+                        {
+                            let mut state = monitor_state.lock().unwrap_or_else(|e| e.into_inner());
+                            if state.phase == LoadPhase::AwaitingGame {
+                                state.phase = LoadPhase::Offline;
+                                state.since = Instant::now();
+                            } else {
+                                continue;
+                            }
+                        }
+                        navigate(&monitor_window, OFFLINE_URL);
+                    }
+                    LoadPhase::Offline if elapsed >= OFFLINE_RETRY_DELAY => {
+                        if server_reachable() {
+                            {
+                                let mut state = monitor_state.lock().unwrap_or_else(|e| e.into_inner());
+                                if state.phase == LoadPhase::Offline {
+                                    state.phase = LoadPhase::AwaitingGame;
+                                    state.since = Instant::now();
+                                    state.attempt += 1;
+                                } else {
+                                    continue;
+                                }
+                            }
+                            navigate(&monitor_window, GAME_URL);
+                        }
+                    }
+                    _ => {}
+                }
+            });
 
             if std::env::var_os("TAELE_SELFTEST_LINKS").is_some() {
                 let w = window.clone();
@@ -446,6 +609,7 @@ pub fn run() {
             }
 
             if show_intro {
+                let intro_state = load_state.clone();
                 tauri::async_runtime::spawn(async move {
                     tokio::time::sleep(INTRO_DURATION).await;
                     let target = if server_reachable() {
@@ -453,9 +617,17 @@ pub fn run() {
                     } else {
                         OFFLINE_URL
                     };
-                    if let Ok(url) = target.parse() {
-                        let _ = window.navigate(url);
+                    {
+                        let mut state = intro_state.lock().unwrap_or_else(|e| e.into_inner());
+                        state.phase = if target == GAME_URL {
+                            LoadPhase::AwaitingGame
+                        } else {
+                            LoadPhase::Offline
+                        };
+                        state.since = Instant::now();
+                        state.attempt += 1;
                     }
+                    navigate(&window, target);
                 });
             }
 

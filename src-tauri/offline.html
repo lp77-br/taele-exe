@@ -56,6 +56,10 @@
       }
       document.getElementById('retry').addEventListener('click', voltarAoJogo);
       window.addEventListener('online', voltarAoJogo);
+      setInterval(function () {
+        fetch('https://taele.online/', { mode: 'no-cors', cache: 'no-store' })
+          .then(voltarAoJogo, function () {});
+      }, 5000);
 
       document.getElementById('lp77-help').addEventListener('click', function (e) {
         e.preventDefault();

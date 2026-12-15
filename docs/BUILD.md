@@ -95,10 +95,11 @@ O WebView2Loader é **estático** (feature padrão do Tauri v2): o `.exe` é aut
 - **Navegação externa**: `on_navigation` e `on_new_window` abrem `http(s)` fora de `taele.online` no navegador padrão via `tauri-plugin-opener` e **negam** a navegação/janela interna.
 - **Links `_blank`**: shim document-start converte cliques em `window.open`, capturado pelo handler nativo.
 - **Intro (1ª vez e a cada 10)**: contador persistente `%APPDATA%\com.taeleonline.app\launch-count`; a intro de 6 s (`intro://localhost/`) aparece na execução 1 e em toda execução múltipla de 10, depois navega para o jogo ou para `offline://localhost/`. Instalações antigas sem contador (só com `.initialized`) são tratadas como execução 1.
-- **Offline**: pre-check DNS + TCP 443 (`taele.online:443`, timeout 4 s) antes de navegar.
+- **Offline com fallback**: pre-check DNS + TCP 443 (`taele.online:443`, timeout 2 s, até 4 endereços resolvidos) antes de navegar. Uma thread monitora o estado de carga (`Intro`/`AwaitingGame`/`Playing`/`Offline`): no `Finished` da página do jogo, o Rust sonda o conteúdo via `eval_with_callback` (páginas de erro do Chromium, como `ERR_TIMED_OUT`, não são aceitas como jogo carregado) com verificação atrasada de 4 s como rede de segurança; se o jogo não confirmar carga em 25 s, navega para `offline://localhost/`. Com a fase `Offline`, tenta reconectar a cada 3 s assim que o servidor voltar a responder; a própria `offline.html` também sonda a rede a cada 5 s.
 - **Anti-fullscreen automático**: script de inicialização substitui periodicamente `autoFull`/`goFull` por noop e nega `requestFullscreen` apenas quando a chamada vem dessas funções (pilha com `autoFull`/`goFull`); `screen.orientation.lock` continua neutralizado. O fullscreen **manual** (botão do jogo, **F11** ou outros atalhos) funciona normalmente — o handler de F11 alterna a tela cheia da página.
-- **Marca d'água dupla**: `@LP77.BR` à direita (some após 3 s) e à esquerda (some após 5 s), apenas nas execuções sem intro; clique abre o TikTok via opener.
+- **Marca d'água**: `@LP77.BR` apenas no canto inferior esquerdo (some após 5 s), apenas nas execuções sem intro; clique abre o TikTok via opener.
 - **Atalhos**: primeira execução cria `Taele Online.lnk` no Menu Iniciar e no Desktop via WScript.Shell.
+- **Processos-filho sem console**: todos os processos-filho de console (`reg`, `curl`, `powershell` e o instalador do WebView2) são lançados com `CREATE_NO_WINDOW`, então nenhuma janela de CMD pisca ao abrir o app (inclusive na primeira execução, com download/instalação do runtime).
 - **CSP**: restrita a `taele.online`/subdomínios + subrecursos mínimos do Stripe (pagamentos do site).
 
 ### Variáveis de ambiente de teste (inertes no uso normal)

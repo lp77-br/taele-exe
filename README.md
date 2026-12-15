@@ -45,11 +45,11 @@ Baixe **um** dos dois arquivos em [Releases](https://github.com/lp77-br/taele-ex
 - **Sempre atualizado:** a janela carrega `https://taele.online/` diretamente. Não existe uma cópia do jogo no app — qualquer atualização do site aparece na hora.
 - **Login do próprio site:** usuário e senha são os do Taele Online. Nada de OAuth, pop-ups ou coleta de credenciais pelo launcher.
 - **Sessão persistente:** cookies e `localStorage` ficam salvos no WebView2 e sobrevivem a fechar/abrir o app.
-- **Tela offline:** sem conexão, aparece *"Sem conexão com os servidores de Taele"* com botão **Tentar Novamente** e reconexão automática.
+- **Tela offline com fallback automático:** sem conexão — ou se o carregamento do jogo falhar no meio do caminho — aparece *"Sem conexão com os servidores de Taele"* com botão **Tentar Novamente**; quando a conexão volta, o jogo recarrega sozinho.
 - **Links externos no navegador padrão:** pagamentos (Stripe), links de `_blank`, Ctrl/Shift/clique do meio etc. abrem no seu navegador (Chrome, Edge, Brave, Firefox…), nunca dentro do app. A janela principal continua no jogo.
 - **Tela cheia só manual:** o fullscreen automático do jogo é bloqueado, mas você pode entrar em tela cheia quando quiser — pelo botão do jogo, pela tecla **F11** ou outros atalhos manuais.
 - **Intro de créditos:** uma tela de créditos de 6 segundos aparece na primeira execução e **a cada 10 aberturas** do app.
-- **Marca d'água discreta:** `@LP77.BR` nos dois cantos inferiores (direita some após 3 s; esquerda, após 5 s) nas execuções sem intro; ao clicar, abre o TikTok do desenvolvedor.
+- **Marca d'água discreta:** `@LP77.BR` no canto inferior esquerdo (some após 5 s) nas execuções sem intro; ao clicar, abre o TikTok do desenvolvedor.
 - **Interface em português:** instalador em pt-BR com o EULA completo e ícone em pixel art.
 
 <p align="center">
@@ -90,8 +90,8 @@ Baixe **um** dos dois arquivos em [Releases](https://github.com/lp77-br/taele-ex
 ### Hashes SHA-256 (versão 1.1.0)
 
 ```text
-Taele-Online-Setup-1.1.0.exe      DCD6202B97160A5174DD1545381D3340E8FF899A16B99657D657CDA3C82D6758
-Taele-Online-Portable-1.1.0.exe   779B3CFFF64B08BAA2777C86D74812C1A9001FB11677FB74366906D3FDC8F306
+Taele-Online-Setup-1.1.0.exe      FD8EB704724EC256F2C5A8A9A578563D813B5ACB7C235711AA7AB04ECDC1AC45
+Taele-Online-Portable-1.1.0.exe   A3BEAA3674F354D885A0C14670718548105B9D80246E2DE828F2E461CC28152E
 ```
 
 No PowerShell: `Get-FileHash .\Taele-Online-Setup-1.1.0.exe -Algorithm SHA256`
